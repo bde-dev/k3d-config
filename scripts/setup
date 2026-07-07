@@ -4,4 +4,5 @@
 
 /usr/local/bin/mise exec helm -- helm repo add harbor https://helm.goharbor.io
 /usr/local/bin/mise exec helm -- helm repo add open-telemetry https://open-telemetry.github.io/opentelemetry-helm-charts
+/usr/local/bin/mise exec helm -- helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
 /usr/local/bin/mise exec helm -- helm repo update
