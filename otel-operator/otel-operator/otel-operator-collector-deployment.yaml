@@ -7,7 +7,7 @@ spec:
   config:
     receivers:
       k8s_cluster:
-        auth_type: 'serviceAccount'
+        auth_type: "serviceAccount"
         node_conditions_to_report:
           - Ready
           - MemoryPressure
@@ -16,7 +16,7 @@ spec:
           - memory
 
       k8sobjects:
-        auth_type: 'serviceAccount'
+        auth_type: "serviceAccount"
         objects:
           - name: pods
             mode: pull
@@ -51,6 +51,8 @@ spec:
     exporters:
       debug:
         verbosity: basic
+      otlphttp/prometheus:
+        endpoint: http://kps-kube-prometheus-stack-prometheus.monitoring.svc.cluster.local:9090/api/v1/otlp
 
     service:
       pipelines:
@@ -59,4 +61,4 @@ spec:
           exporters: [debug]
         metrics:
           receivers: [k8s_cluster, otlp]
-          exporters: [debug]
+          exporters: [debug, otlphttp/prometheus]

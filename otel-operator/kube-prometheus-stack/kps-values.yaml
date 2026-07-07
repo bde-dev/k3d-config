@@ -1,0 +1,71 @@
+# Operator-only install: prometheus-operator + CRDs.
+# Prometheus CR, Grafana, kube-state-metrics, node-exporter, Alertmanager and
+# default rules are deferred to later slices (the Prometheus CR slice adds the
+# OTLP receiver + promoteResourceAttributes).
+
+crds:
+  enabled: true
+
+prometheusOperator:
+  enabled: true
+  serviceMonitor:
+    selfMonitor: false
+
+prometheus:
+  enabled: true
+  serviceMonitor:
+    selfMonitor: false
+  prometheusSpec:
+    retention: 1d
+    enableAdminAPI: true
+    enableOTLPReceiver: true
+    otlp:
+      translationStrategy: UnderscoreEscapingWithSuffixes
+      promoteAllResourceAttributes: true
+    resources:
+      requests:
+        memory: 400Mi
+        cpu: 100m
+
+alertmanager:
+  enabled: false
+
+grafana:
+  enabled: true
+  adminPassword: prom-operator
+  defaultDashboardsEnabled: false
+  serviceMonitor:
+    enabled: false
+  sidecar:
+    dashboards:
+      folderAnnotation: grafana_folder
+      provider:
+        folderFromFilesStructure: true
+
+kubeApiServer:
+  enabled: false
+
+kubelet:
+  enabled: false
+
+coreDns:
+  enabled: false
+
+kubeStateMetrics:
+  enabled: false
+
+nodeExporter:
+  enabled: false
+
+defaultRules:
+  create: false
+
+# k3d has no scrapable control-plane endpoints
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeEtcd:
+  enabled: false
+kubeProxy:
+  enabled: false

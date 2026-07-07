@@ -1,0 +1,25 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dotnet-app
+  namespace: default
+  labels:
+    app: dotnet-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: dotnet-app
+  template:
+    metadata:
+      labels:
+        app: dotnet-app
+      annotations:
+        instrumentation.opentelemetry.io/inject-dotnet: "dotnet-app-instrumentation"
+    spec:
+      containers:
+        - name: dotnet-app
+          image: k3d-registry.localhost:5000/dotnet-app:0.1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080

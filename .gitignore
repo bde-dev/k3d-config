@@ -1,2 +1,9 @@
 # Block tracking sensitive registry credentials
 registries.yaml
+
+# .NET build artifacts
+[Bb]in/
+[Oo]bj/
+[Oo]ut/
+*.user
+.vs/

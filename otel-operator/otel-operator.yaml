@@ -34,11 +34,42 @@ files:
   - description: "otel collector deployment ServiceAccount"
     source: ./otel-operator/otel-operator-collector-deployment-sa.yaml
     destination: /var/lib/rancher/k3s/server/manifests/collector-deployment-sa.yaml
+  - description: "kps namespace"
+    source: ./kube-prometheus-stack/kps-namespace.yaml
+    destination: /var/lib/rancher/k3s/server/manifests/kps-namespace.yaml
+  - description: "kps installation manifest"
+    source: ./kube-prometheus-stack/kps-install.yaml
+    destination: /var/lib/rancher/k3s/server/manifests/kps-install.yaml
+  - description: "kps ingress"
+    source: ./kube-prometheus-stack/kps-ingress.yaml
+    destination: /var/lib/rancher/k3s/server/manifests/kps-ingress.yaml
+  - description: "grafana dashboard: otel-kubeletstats"
+    source: ./kube-prometheus-stack/dashboards/otel-kubeletstats.yaml
+    destination: /var/lib/rancher/k3s/server/manifests/dashboard-otel-kubeletstats.yaml
+  - description: "grafana dashboard: otel-node"
+    source: ./kube-prometheus-stack/dashboards/otel-node.yaml
+    destination: /var/lib/rancher/k3s/server/manifests/dashboard-otel-node.yaml
+  - description: "grafana dashboard: host-metrics"
+    source: ./kube-prometheus-stack/dashboards/host-metrics.yaml
+    destination: /var/lib/rancher/k3s/server/manifests/dashboard-host-metrics.yaml
+  - description: "dotnet-app deployment"
+    source: ./dotnet-app/kubernetes/deployment.yaml
+    destination: /var/lib/rancher/k3s/server/manifests/dotnet-app-deployment.yaml
+  - description: "dotnet-app service"
+    source: ./dotnet-app/kubernetes/service.yaml
+    destination: /var/lib/rancher/k3s/server/manifests/dotnet-app-service.yaml
+  - description: "dotnet-app ingress"
+    source: ./dotnet-app/kubernetes/ingress.yaml
+    destination: /var/lib/rancher/k3s/server/manifests/dotnet-app-ingress.yaml
+  - description: "dotnet-app instrumentation CR"
+    source: ./dotnet-app/kubernetes/instrumentation.yaml
+    destination: /var/lib/rancher/k3s/server/manifests/dotnet-app-instrumentation.yaml
 
 registries:
-  config: ../registries.yaml
+  use:
+    - k3d-registry.localhost:5000
 
 options:
   kubeconfig:
     updateDefaultKubeconfig: true
-    switchCurrentContext: false
+    switchCurrentContext: true
