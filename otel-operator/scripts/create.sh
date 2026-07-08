@@ -12,6 +12,9 @@ REG_PORT=5000
 IMG="k3d-${REG_NAME}:${REG_PORT}/dotnet-app:0.1.0"
 CTX=k3d-otel-operator
 
+# 0. render the install manifests (gitignored) from their values so the files: sources exist
+"$(dirname "$0")/render.sh"
+
 # 1. persistent local registry (survives cluster recreate; idempotent)
 k3d registry list 2>/dev/null | grep -q "k3d-${REG_NAME}" \
   || k3d registry create "${REG_NAME}" --port "${REG_PORT}"
