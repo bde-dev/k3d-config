@@ -53,12 +53,19 @@ spec:
         verbosity: basic
       otlphttp/prometheus:
         endpoint: http://kps-kube-prometheus-stack-prometheus.monitoring.svc.cluster.local:9090/api/v1/otlp
+      otlphttp/tempo:
+        endpoint: http://tempo.monitoring.svc.cluster.local:4318
+      otlphttp/loki:
+        endpoint: http://loki.monitoring.svc.cluster.local:3100/otlp
 
     service:
       pipelines:
         logs:
           receivers: [k8sobjects, otlp]
-          exporters: [debug]
+          exporters: [debug, otlphttp/loki]
         metrics:
           receivers: [k8s_cluster, otlp]
           exporters: [debug, otlphttp/prometheus]
+        traces:
+          receivers: [otlp]
+          exporters: [debug, otlphttp/tempo]

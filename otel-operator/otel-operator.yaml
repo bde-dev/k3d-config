@@ -64,6 +64,18 @@ files:
   - description: "dotnet-app instrumentation CR"
     source: ./dotnet-app/kubernetes/instrumentation.yaml
     destination: /var/lib/rancher/k3s/server/manifests/dotnet-app-instrumentation.yaml
+  - description: "tempo installation manifest"
+    source: ./tempo/tempo-install.yaml
+    destination: /var/lib/rancher/k3s/server/manifests/tempo-install.yaml
+  - description: "grafana tempo datasource"
+    source: ./tempo/tempo-grafana-datasource.yaml
+    destination: /var/lib/rancher/k3s/server/manifests/tempo-grafana-datasource.yaml
+  - description: "loki installation manifest"
+    source: ./loki/loki-install.yaml
+    destination: /var/lib/rancher/k3s/server/manifests/loki-install.yaml
+  - description: "grafana loki datasource"
+    source: ./loki/loki-grafana-datasource.yaml
+    destination: /var/lib/rancher/k3s/server/manifests/loki-grafana-datasource.yaml
 
 registries:
   use:

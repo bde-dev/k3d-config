@@ -1,0 +1,20 @@
+tempo:
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+  # metrics-generator: span-metrics + service-graph, remote-written to the kps Prometheus
+  # (Prometheus needs enableRemoteWriteReceiver: true — set in kps-values.yaml)
+  metricsGenerator:
+    enabled: true
+    remoteWriteUrl: "http://kps-kube-prometheus-stack-prometheus.monitoring:9090/api/v1/write"
+  # processors only run once listed here for the default (single) tenant
+  overrides:
+    defaults:
+      metrics_generator:
+        processors:
+          - service-graphs
+          - span-metrics
+
+persistence:
+  enabled: false

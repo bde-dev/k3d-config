@@ -19,6 +19,9 @@ prometheus:
     retention: 1d
     enableAdminAPI: true
     enableOTLPReceiver: true
+    enableRemoteWriteReceiver: true          # accept Tempo metrics-generator remote_write (service graph / span metrics)
+    enableFeatures:
+      - exemplar-storage                     # store exemplars for metric -> trace jumps
     otlp:
       translationStrategy: UnderscoreEscapingWithSuffixes
       promoteAllResourceAttributes: true

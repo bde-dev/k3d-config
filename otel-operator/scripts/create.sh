@@ -24,7 +24,14 @@ docker push "${IMG}"
 k3d cluster create -c ./otel-operator.yaml
 
 # 4. beat the operator inject-webhook race (mpod.kb.io = Ignore): re-admit the app pod
+# k3s applies the bundled manifests asynchronously after cluster-create returns, so the
+# operator Deployment (and CRDs) may not exist yet — wait for it before waiting on rollout.
+until kubectl --context "${CTX}" -n opentelemetry-operator-system get deploy/otel-operator-opentelemetry-operator >/dev/null 2>&1; do sleep 2; done
 kubectl --context "${CTX}" -n opentelemetry-operator-system rollout status deploy/otel-operator-opentelemetry-operator --timeout=120s
+# the Instrumentation CR can lose the apply race vs the operator's CRD; (re)apply it once the
+# CRD exists, or the inject webhook has nothing to inject and the app emits no traces.
+until kubectl --context "${CTX}" get crd instrumentations.opentelemetry.io >/dev/null 2>&1; do sleep 2; done
+kubectl --context "${CTX}" -n default apply -f ./dotnet-app/kubernetes/instrumentation.yaml
 kubectl --context "${CTX}" -n default rollout restart deploy/dotnet-app
 kubectl --context "${CTX}" -n default rollout status deploy/dotnet-app --timeout=120s
 
