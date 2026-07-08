@@ -1,6 +1,12 @@
 # Block tracking sensitive registry credentials
 registries.yaml
 
+# Rendered helm-template output manifests (regenerate with `helm template ... > *-install.yaml`).
+# Convention: every rendered install manifest is named *-install.yaml, so this one line
+# covers all envs. They are re-rendered from the committed *-values.yaml, so they'd churn
+# on every render. NOTE: create.sh needs them present (files: sources) — render before create.
+*-install.yaml
+
 # .NET build artifacts
 [Bb]in/
 [Oo]bj/
