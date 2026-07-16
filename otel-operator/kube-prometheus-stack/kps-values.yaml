@@ -40,6 +40,11 @@ grafana:
   serviceMonitor:
     enabled: false
   sidecar:
+    datasources:
+      exemplarTraceIdDestinations:
+        datasourceUid: tempo
+        traceIdLabelName: traceID
+        urlDisplayLabel: View trace
     dashboards:
       folderAnnotation: grafana_folder
       provider:
