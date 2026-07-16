@@ -52,6 +52,9 @@ files:
   - description: "grafana dashboard: host-metrics"
     source: ./kube-prometheus-stack/dashboards/host-metrics.yaml
     destination: /var/lib/rancher/k3s/server/manifests/dashboard-host-metrics.yaml
+  - description: "grafana dashboard: dotnet-app-correlation"
+    source: ./kube-prometheus-stack/dashboards/dotnet-app-correlation.yaml
+    destination: /var/lib/rancher/k3s/server/manifests/dashboard-dotnet-app-correlation.yaml
   - description: "dotnet-app deployment"
     source: ./dotnet-app/kubernetes/deployment.yaml
     destination: /var/lib/rancher/k3s/server/manifests/dotnet-app-deployment.yaml
