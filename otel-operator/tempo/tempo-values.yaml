@@ -8,13 +8,16 @@ tempo:
   metricsGenerator:
     enabled: true
     remoteWriteUrl: "http://kps-kube-prometheus-stack-prometheus.monitoring:9090/api/v1/write"
-  # processors only run once listed here for the default (single) tenant
+    processor:
+      local_blocks:
+        flush_to_storage: true
   overrides:
     defaults:
       metrics_generator:
         processors:
           - service-graphs
           - span-metrics
+          - local-blocks
 
 persistence:
   enabled: false
