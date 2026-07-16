@@ -77,10 +77,6 @@ files:
     source: ./loki/loki-grafana-datasource.yaml
     destination: /var/lib/rancher/k3s/server/manifests/loki-grafana-datasource.yaml
 
-registries:
-  use:
-    - k3d-registry.localhost:5000
-
 options:
   kubeconfig:
     updateDefaultKubeconfig: true

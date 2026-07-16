@@ -35,19 +35,19 @@ Loki deploys into the `monitoring` namespace as a single StatefulSet, stores log
 
 `dotnet-app/` is a .NET (net10.0) minimal-API weather service used to demonstrate OTel Operator **auto-instrumentation** — its Deployment carries the `instrumentation.opentelemetry.io/inject-dotnet` annotation, so telemetry is emitted with no code changes. Its manifests (Deployment, Service, Ingress, and the `Instrumentation` CR) live in `dotnet-app/kubernetes/` and are auto-applied at cluster-create via the `files:` list in `otel-operator.yaml`.
 
-The container image is built from `dotnet-app/Dockerfile` and served from a persistent k3d-managed local registry (`k3d-registry.localhost:5000`), wired into the cluster via `registries.use` in `otel-operator.yaml`.
+The container image is built from `dotnet-app/Dockerfile` as `dotnet-app:local` and loaded straight into the cluster nodes with `k3d image import` (no registry, no host DNS). The Deployment references `dotnet-app:local` with `imagePullPolicy: IfNotPresent`.
 
 ## Reproducible create / teardown
 
-Bring the whole environment up from scratch (registry + image + cluster + app):
+Bring the whole environment up from scratch (render + image + cluster + app):
 
 ```bash
 ./scripts/create.sh
 ```
 
-It is idempotent: creates the local registry if missing, builds + pushes the app image, creates the cluster (auto-applying all operator / kube-prometheus-stack / dotnet-app manifests), then rollout-restarts the app so the operator's mutating webhook instruments it — necessary because that webhook is `failurePolicy: Ignore`, so a pod created before the operator is Ready would start un-instrumented.
+It renders the install manifests (`render.sh`), builds the `dotnet-app:local` image, creates the cluster (auto-applying all operator / kube-prometheus-stack / dotnet-app manifests), loads the image into the nodes with `k3d image import`, then rollout-restarts the app so the operator's mutating webhook instruments it — necessary because that webhook is `failurePolicy: Ignore`, so a pod created before the operator is Ready would start un-instrumented.
 
-Tear down (the registry persists, so the next create re-pushes instantly):
+Tear down (`create.sh` rebuilds + re-imports the image on the next run):
 
 ```bash
 k3d cluster delete otel-operator

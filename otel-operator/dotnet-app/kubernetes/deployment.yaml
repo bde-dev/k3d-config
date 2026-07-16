@@ -19,7 +19,7 @@ spec:
     spec:
       containers:
         - name: dotnet-app
-          image: k3d-registry.localhost:5000/dotnet-app:0.1.0
+          image: dotnet-app:local
           imagePullPolicy: IfNotPresent
           env:
             - name: Logging__LogLevel__Microsoft.AspNetCore

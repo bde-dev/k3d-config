@@ -1,30 +1,28 @@
 #!/bin/bash
 # Reproducibly (re)create the otel-operator k3d environment:
-#   persistent local registry -> build+push app image -> create cluster (auto-applies
-#   all operator / kube-prometheus-stack / dotnet-app manifests) -> re-admit the app
-#   pod so the OTel operator webhook instruments it.
+#   render manifests -> build app image -> create cluster (auto-applies all operator /
+#   kube-prometheus-stack / dotnet-app manifests) -> load the image into the nodes via
+#   `k3d image import` (no registry, no host DNS) -> re-admit the app pod so the OTel
+#   operator webhook instruments it.
 set -euo pipefail
 eval "$(/usr/local/bin/mise activate bash)"
 cd "$(dirname "$0")/.."            # -> otel-operator/
 
-REG_NAME=registry.localhost
-REG_PORT=5000
-IMG="k3d-${REG_NAME}:${REG_PORT}/dotnet-app:0.1.0"
+IMG=dotnet-app:local
+CLUSTER=otel-operator
 CTX=k3d-otel-operator
 
 # 0. render the install manifests (gitignored) from their values so the files: sources exist
 "$(dirname "$0")/render.sh"
 
-# 1. persistent local registry (survives cluster recreate; idempotent)
-k3d registry list 2>/dev/null | grep -q "k3d-${REG_NAME}" \
-  || k3d registry create "${REG_NAME}" --port "${REG_PORT}"
-
-# 2. build + push the app image to the registry
+# 1. build the app image (loaded into the cluster after create, via k3d image import)
 docker build -t "${IMG}" ./dotnet-app
-docker push "${IMG}"
 
-# 3. create the cluster (registries.use wires the pull; files: apply all manifests)
+# 2. create the cluster (files: apply all manifests; the app pod waits for its image)
 k3d cluster create -c ./otel-operator.yaml
+
+# 3. load the image straight into the nodes' containerd — no registry, no host DNS
+k3d image import "${IMG}" -c "${CLUSTER}"
 
 # 4. beat the operator inject-webhook race (mpod.kb.io = Ignore): re-admit the app pod
 # k3s applies the bundled manifests asynchronously after cluster-create returns, so the
